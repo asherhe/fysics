@@ -85,6 +85,10 @@ struct BodyConfig {
   // mass, kg
   float mass = 1.0f;
 
+  // coefficients of restitution and friction
+  float restitution = 0.8f;
+  float friction = 0.2f;
+
   // rigidbody simulation type
   SimulationType sim_type = SimulationType::Dynamic;
 

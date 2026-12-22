@@ -25,9 +25,8 @@ void World::Impl::resolve_collisions(const std::vector<detail::Contact> contacts
     float denom = inv_mass_a + inv_mass_b + a_ang_term + b_ang_term;
     if (denom == 0.0f) continue;
 
-    // TODO: add proper restitution
-    float e = 0.8f;
-    float j = -(1.0f + e) * vrel / denom;
+    // currently using max(e1, e2) for restitution mixing
+    float j = -(1.0f + std::max(body_a->get_restitution(), body_b->get_restitution())) * vrel / denom;
     Vec2 j_vec = j * normal;
 
     body_a->apply_impulse(-j_vec, ra);

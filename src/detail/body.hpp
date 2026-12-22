@@ -26,6 +26,9 @@ private:
   float inertia_{}, inv_inertia_{};
   SimulationType sim_type_;
 
+  float restitution_;
+  float friction_;
+
   Shape shape_;
   Vec2 center_of_mass_; // center of mass in shape_ space
   AABB world_aabb_;     // bounding box in world space
@@ -38,7 +41,8 @@ private:
 public:
   explicit BodyImpl(const BodyConfig &config) :
       pos_{config.pos}, vel_{config.vel}, angle_{config.angle}, ang_vel_{config.ang_vel},
-      mass_{config.mass}, sim_type_{config.sim_type}, shape_{config.shape} {
+      mass_{config.mass}, sim_type_{config.sim_type}, restitution_{config.restitution}, 
+      friction_{config.friction}, shape_{config.shape} {
     update_derived_fields();
   }
 
@@ -91,6 +95,9 @@ public:
     sim_type_ = sim_type;
     update_derived_fields();
   }
+
+  float get_restitution() const noexcept { return restitution_; }
+  float get_friction() const noexcept { return friction_; }
 
   const Shape& get_shape() const noexcept { return shape_; }
   void set_shape(const Shape &shape) noexcept {
