@@ -4,7 +4,7 @@
 
 namespace fysics {
 
-void World::Impl::resolve_collisions(const std::vector<detail::Contact> contacts) {
+void World::Impl::resolve_collisions(const std::vector<detail::Contact>& contacts) {
   for (const detail::Contact& contact : contacts) {
     detail::BodyImpl* body_a = contact.bodyA;
     detail::BodyImpl* body_b = contact.bodyB;
