@@ -62,13 +62,10 @@ void World::Impl::resolve_collisions(const std::vector<detail::Contact>& contact
       }
     }
 
-    // TODO: settle on a bias factor and slop for positional correction
-    const float beta = 0.2f;
-    const float slop = 0.005f;
     float inv_mass_sum = inv_mass_a + inv_mass_b;
     if (inv_mass_sum > 0.0f) {
-      float sloppy_depth = std::max(contact.depth - slop, 0.0f);
-      Vec2 correction = normal * sloppy_depth * beta / inv_mass_sum;
+      float sloppy_depth = std::max(contact.depth - penetration_slop, 0.0f);
+      Vec2 correction = normal * sloppy_depth * position_correction / inv_mass_sum;
       body_a->set_pos(body_a->get_pos() - correction * inv_mass_a);
       body_b->set_pos(body_b->get_pos() + correction * inv_mass_b);
     }

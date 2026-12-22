@@ -23,12 +23,19 @@ struct World::Impl {
   WorldId id = id_counter++;
   Vec2 gravity;
 
+  // fraction of penetration resolved per step in positional correction
+  float position_correction;
+  // penetration allowed to remain before correcting
+  float penetration_slop;
+
   float time = 0.0f;
 
   // object pool of fysics::detail::BodyImpl rigidbody instances
   detail::Pool<detail::BodyImpl> body_pool;
 
-  Impl(const WorldConfig &config) : gravity{config.gravity} {}
+  Impl(const WorldConfig &config) : 
+      gravity{config.gravity}, position_correction{config.position_correction},
+      penetration_slop{config.penetration_slop} {}
 
   // whether a given WorldId matches the current world
   bool is_id_valid(WorldId world_id) const;

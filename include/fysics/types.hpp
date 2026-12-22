@@ -103,6 +103,8 @@ inline constexpr std::size_t MAX_WORLDS = UINT16_MAX;
 // configuration for creating a fysics::World
 struct WorldConfig {
   Vec2 gravity{0.0f, -9.8f};
+  float position_correction = 0.2f;
+  float penetration_slop = 0.005f;
 };
 
 } // namespace fysics
