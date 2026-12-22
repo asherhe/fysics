@@ -44,5 +44,9 @@ void BodyImpl::add_force(Vec2 force, Vec2 pos) noexcept {
 void BodyImpl::add_torque(float torque) noexcept {
   ang_acc_accum_ += torque * inv_inertia_;
 }
+void BodyImpl::apply_impulse(Vec2 impulse, Vec2 pos) noexcept {
+  vel_ += impulse * inv_mass_;
+  ang_vel_ += pos.cross(impulse) * inv_inertia_;
+}
 
 } // namespace fysics::detail

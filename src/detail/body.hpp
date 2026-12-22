@@ -47,6 +47,7 @@ public:
   void add_force(Vec2 force, Vec2 pos = {0.0f, 0.0f}) noexcept;
   // apply a torque onto the body
   void add_torque(float torque) noexcept;
+  void apply_impulse(Vec2 impulse, Vec2 pos = {0.0f, 0.0f}) noexcept;
 
   // advance body simulation by dt seconds
   void integrate(float dt) noexcept;
