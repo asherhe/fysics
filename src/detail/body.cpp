@@ -39,10 +39,14 @@ void BodyImpl::integrate(float dt) noexcept {
 
 void BodyImpl::add_force(Vec2 force, Vec2 pos) noexcept {
   acc_accum_ += force * inv_mass_;
-  ang_acc_accum_ += force.cross(pos) * inv_inertia_;
+  ang_acc_accum_ += pos.cross(force) * inv_inertia_;
 }
 void BodyImpl::add_torque(float torque) noexcept {
   ang_acc_accum_ += torque * inv_inertia_;
+}
+void BodyImpl::apply_impulse(Vec2 impulse, Vec2 pos) noexcept {
+  vel_ += impulse * inv_mass_;
+  ang_vel_ += pos.cross(impulse) * inv_inertia_;
 }
 
 } // namespace fysics::detail
