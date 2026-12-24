@@ -140,6 +140,15 @@ std::vector<detail::Contact> World::Impl::detect_collisions() {
     for (++b; b != body_pool.end(); ++b) {
       detail::BodyImpl& body_a = *a;
       detail::BodyImpl& body_b = *b;
+      
+      // AABB filter
+      const Vec2& a_max = body_a.get_world_aabb().max, a_min = body_a.get_world_aabb().min;
+      const Vec2& b_max = body_b.get_world_aabb().max, b_min = body_b.get_world_aabb().min;
+      if (a_max.x < b_min.x || b_max.x < a_min.x || 
+          a_max.y < b_min.y || b_max.y < a_min.y) {
+        continue;
+      }
+
       // both bodies cannot move
       if (body_a.get_sim_type() == SimulationType::Static && 
           body_b.get_sim_type() == SimulationType::Static)
