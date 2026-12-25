@@ -86,11 +86,11 @@ public:
     using reference = T &;
 
   private:
-    typename std::vector<Item>::iterator ptr_, end_;
+    typename std::vector<Item>::iterator ptr_, end_, begin_;
 
     explicit Iterator(
-        typename std::vector<Item>::iterator ptr, typename std::vector<Item>::iterator end
-    ) : ptr_(ptr), end_(end) {
+        typename std::vector<Item>::iterator ptr, typename std::vector<Item>::iterator end, typename std::vector<Item>::iterator begin
+    ) : ptr_(ptr), end_(end), begin_(begin) {
       skip_free();
     }
     friend class Pool;
@@ -120,10 +120,15 @@ public:
 
     friend bool operator==(const Iterator &a, const Iterator &b) { return a.ptr_ == b.ptr_; }
     friend bool operator!=(const Iterator &a, const Iterator &b) { return !(a == b); }
+
+    Id id() const {
+      PoolIndex idx = static_cast<PoolIndex>(ptr_ - begin_);
+      return Id{ idx, ptr_->generation };
+    }
   };
 
-  Iterator begin() { return Iterator(pool_.begin(), pool_.end()); }
-  Iterator end() { return Iterator(pool_.end(), pool_.end()); }
+  Iterator begin() { return Iterator(pool_.begin(), pool_.end(), pool_.begin()); }
+  Iterator end() { return Iterator(pool_.end(), pool_.end()), pool_.begin(); }
 };
 
 } // namespace fysics::detail
