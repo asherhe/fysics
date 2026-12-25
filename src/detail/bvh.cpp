@@ -1,6 +1,6 @@
 #include "fysics/types.hpp"
 
-namespace fysics {
+namespace fysics::detail {
 
 bool aabb_overlap(const AABB& a, const AABB& b) {
   if (a.max.x < b.min.x || b.max.x < a.min.x || 
@@ -12,8 +12,8 @@ bool aabb_overlap(const AABB& a, const AABB& b) {
 
 AABB aabb_union(const AABB& a, const AABB& b) {
   Vec2 min = Vec2(std::min(a.min.x, b.min.x), std::min(a.min.y, b.min.y));
-  Vec2 max = Vec2(std::min(a.max.x, b.max.x), std::min(a.max.y, b.max.y));
+  Vec2 max = Vec2(std::max(a.max.x, b.max.x), std::max(a.max.y, b.max.y));
   return AABB{min, max};
 }
 
-} // namespace fysics
+} // namespace fysics::detail

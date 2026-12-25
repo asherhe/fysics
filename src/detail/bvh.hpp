@@ -2,15 +2,9 @@
 
 #include "fysics/types.hpp"
 
-namespace fysics {
+namespace fysics::detail {
 
 bool aabb_overlap(const AABB&, const AABB&);
 AABB aabb_union(const AABB&, const AABB&);
 
-} // namespace fysics
-
-namespace fysics::detail {
-
-
-
-} // namespace fysics
+} // namespace fysics::detail

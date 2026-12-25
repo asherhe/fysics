@@ -142,7 +142,7 @@ std::vector<detail::Contact> World::Impl::detect_collisions() {
       detail::BodyImpl& body_a = *a;
       detail::BodyImpl& body_b = *b;
       
-      if (!aabb_overlap(body_a.get_world_aabb(), body_b.get_world_aabb())) {
+      if (!detail::aabb_overlap(body_a.get_world_aabb(), body_b.get_world_aabb())) {
         continue;
       }
 
