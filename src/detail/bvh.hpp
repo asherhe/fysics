@@ -23,6 +23,7 @@ struct Node {
   AABB box;
   TreeIndex left  = NULL_NODE;
   TreeIndex right = NULL_NODE; 
+  // id field is only relevant for leaf nodes
   Id id{};
 
   bool is_leaf() const { return left == NULL_NODE; }
@@ -34,7 +35,11 @@ private:
   TreeIndex root = NULL_NODE;
 
 public:
+  // create the initial tree of nodes from all Id and AABB pairs
   void build(const std::vector<std::pair<Id, AABB>>&);
+
+  // finds all Id pairs whose AABB overlaps
+  // takes an empty vector of Id pairs, which serves as output
   void query_pairs(std::vector<std::pair<Id, Id>>&) const;
 };
 

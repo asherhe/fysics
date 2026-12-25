@@ -16,6 +16,7 @@ AABB aabb_union(const AABB& a, const AABB& b) {
   return AABB{min, max};
 }
 
+// recursively builds nodes in BVH given bodies interval [l, r)
 static TreeIndex build_node(
   std::vector<Node>& nodes, 
   const std::vector<std::pair<Id, AABB>>& bodies, 
@@ -46,8 +47,42 @@ void Bvh::build(const std::vector<std::pair<Id, AABB>>& bodies) {
   root = build_node(nodes, bodies, 0, bodies.size());
 }
 
+// queries nodes in two different subtrees for AABB overlaps
+static void query_cross(
+  const std::vector<Node>& nodes, 
+  TreeIndex i, TreeIndex j, 
+  std::vector<std::pair<Id, Id>>& ids
+) {
+  if (!aabb_overlap(nodes[i].box, nodes[j].box)) return;
+
+  if (nodes[i].is_leaf() && nodes[j].is_leaf()) {
+    ids.push_back({nodes[i].id, nodes[j].id});
+    return;
+  }
+  if (nodes[i].is_leaf()) {
+    query_cross(nodes, i, nodes[j].left, ids);
+    query_cross(nodes, i, nodes[j].right, ids);
+  } else {
+    query_cross(nodes, nodes[i].left, j, ids);
+    query_cross(nodes, nodes[i].right, j, ids);
+  }
+}
+
+// queries nodes inside a single subtree for AABB overlaps
+static void query_self(
+  const std::vector<Node>& nodes, 
+  TreeIndex i,  
+  std::vector<std::pair<Id, Id>>& ids
+) {
+  if (nodes[i].is_leaf()) return;
+  query_cross(nodes, nodes[i].left, nodes[i].right, ids);
+  query_self(nodes, nodes[i].left, ids);
+  query_self(nodes, nodes[i].right, ids);
+}
+
 void Bvh::query_pairs(std::vector<std::pair<Id, Id>>& ids) const {
-  
+  if (root == NULL_NODE || nodes[root].is_leaf()) return;
+  query_self(nodes, root, ids);
 }
 
 } // namespace fysics::detail
