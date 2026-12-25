@@ -16,32 +16,38 @@ AABB aabb_union(const AABB& a, const AABB& b) {
   return AABB{min, max};
 }
 
-void Bvh::build(std::vector<std::pair<Id, AABB>>& bodies) {
-  std::size_t n = bodies.size();
-  std::vector<Node> all_nodes = std::vector<Node>(2*n-1);
-  for (std::size_t i = n; i < 2*n; ++i) {
-    all_nodes[i] = Node{bodies[i].second, (TreeIndex)-1, (TreeIndex)-1, (TreeIndex)-1, 0};
+static TreeIndex build_node(
+  std::vector<Node>& nodes, 
+  const std::vector<std::pair<Id, AABB>>& bodies, 
+  std::size_t l, std::size_t r
+) {
+  TreeIndex i = static_cast<TreeIndex>(nodes.size());
+  nodes.push_back({});
+  if (r - l == 1) {
+    nodes[i].box = bodies[l].second;
+    nodes[i].id  = bodies[l].first;
+    return i;
   }
-  for (std::size_t i = n-1; i > 0; --i) {
-    AABB merged_aabb = aabb_union(all_nodes[2*i].box, all_nodes[2*i+1].box);
-    std::uint32_t h = std::max(all_nodes[2*i].height, all_nodes[2*i+1].height) + 1;
-    all_nodes[i] = Node{merged_aabb, 2*i, 2*i+1, (TreeIndex)-1, h};
-    all_nodes[2*i].parent = all_nodes[2*i+1].parent = i;
-  }
-  
-  nodes = std::vector<Node>(all_nodes.begin(), all_nodes.begin() + n);
-  leaves = std::vector<Leaf>(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    leaves[i] = {bodies[i].first, bodies[i].second};
-  }
+  std::size_t mid = l + (r - l) / 2;
+  TreeIndex lid = build_node(nodes, bodies, l, mid);
+  TreeIndex rid = build_node(nodes, bodies, mid, r);
+
+  nodes[i].box   = aabb_union(nodes[lid].box, nodes[rid].box);
+  nodes[i].left  = lid;
+  nodes[i].right = rid;
+  return i;
 }
 
-void Bvh::clear() {
-
+void Bvh::build(const std::vector<std::pair<Id, AABB>>& bodies) {
+  nodes.clear();
+  root = NULL_NODE;
+  if (bodies.empty()) return;
+  nodes.reserve(2*bodies.size());
+  root = build_node(nodes, bodies, 0, bodies.size());
 }
 
 void Bvh::query_pairs(std::vector<std::pair<Id, Id>>& ids) const {
-
+  
 }
 
 } // namespace fysics::detail
