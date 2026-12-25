@@ -68,7 +68,8 @@ static void query_cross(
   }
 }
 
-// queries nodes inside a single subtree for AABB overlaps
+// searches a single subtree for AABB overlaps in order to reach all nodes
+// calls query_cross for actual overlaps
 static void query_self(
   const std::vector<Node>& nodes, 
   TreeIndex i,  
