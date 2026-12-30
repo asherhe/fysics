@@ -13,7 +13,7 @@ bool aabb_overlap(const AABB& a, const AABB& b) {
 AABB aabb_union(const AABB& a, const AABB& b) {
   Vec2 min = Vec2(std::min(a.min.x, b.min.x), std::min(a.min.y, b.min.y));
   Vec2 max = Vec2(std::max(a.max.x, b.max.x), std::max(a.max.y, b.max.y));
-  return AABB{min, max};
+  return AABB{ min, max };
 }
 
 // recursively builds nodes in BVH given bodies interval [l, r)
