@@ -56,7 +56,7 @@ static void query_cross(
   if (!aabb_overlap(nodes[i].box, nodes[j].box)) return;
 
   if (nodes[i].is_leaf() && nodes[j].is_leaf()) {
-    ids.push_back({nodes[i].id, nodes[j].id});
+    ids.push_back({ nodes[i].id, nodes[j].id });
     return;
   }
   if (nodes[i].is_leaf()) {

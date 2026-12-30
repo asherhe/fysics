@@ -136,34 +136,40 @@ std::optional<detail::Contact> shape_detect_collision(
 std::vector<detail::Contact> World::Impl::detect_collisions() {
   std::vector<detail::Contact> contacts;
 
-  for (auto a = body_pool.begin(); a != body_pool.end(); ++a) {
-    auto b = a;
-    for (++b; b != body_pool.end(); ++b) {
-      detail::BodyImpl& body_a = *a;
-      detail::BodyImpl& body_b = *b;
-      
-      if (!detail::aabb_overlap(body_a.get_world_aabb(), body_b.get_world_aabb())) {
-        continue;
-      }
+  // --- broad phase ---
+  detail::Bvh bvh;
+  std::vector<std::pair<detail::Pool<detail::BodyImpl>::Id, AABB>> ids;
 
-      // both bodies cannot move
-      if (body_a.get_sim_type() == SimulationType::Static && 
-          body_b.get_sim_type() == SimulationType::Static)
-        continue;
+  for (auto it = body_pool.begin(); it != body_pool.end(); ++it) {
+    ids.push_back({ it.id(), it->get_world_aabb() });
+  }
+  bvh.build(ids);
+  std::vector<std::pair<detail::Pool<detail::BodyImpl>::Id, detail::Pool<detail::BodyImpl>::Id>> pairs;
+  bvh.query_pairs(pairs);
 
-      auto contact = shape_detect_collision(
-        body_a.get_shape(), body_a.get_body2world(), 
-        body_b.get_shape(), body_b.get_body2world()
-      );
+  // --- narrow phase ---
+  for (auto& [a, b] : pairs) {
+    detail::BodyImpl& body_a = body_pool.at(a);
+    detail::BodyImpl& body_b = body_pool.at(b);
 
-      // contact BodyImpls are filled in here
-      if (contact) {
-        contact->bodyA = &body_a;
-        contact->bodyB = &body_b;
-        contacts.push_back(*contact);
-      }
+    // both bodies cannot move
+    if (body_a.get_sim_type() == SimulationType::Static && 
+        body_b.get_sim_type() == SimulationType::Static)
+      continue;
+
+    auto contact = shape_detect_collision(
+      body_a.get_shape(), body_a.get_body2world(), 
+      body_b.get_shape(), body_b.get_body2world()
+    );
+
+    // contact BodyImpls are filled in here
+    if (contact) {
+      contact->bodyA = &body_a;
+      contact->bodyB = &body_b;
+      contacts.push_back(*contact);
     }
   }
+  
   return contacts;
 }
 
