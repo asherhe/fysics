@@ -155,3 +155,30 @@ TEST_CASE("Pool::Iterator correctly compares iterators", "[pool]") {
   REQUIRE(pool.begin() != pool.end());
 }
 
+TEST_CASE("Pool::Iterator id matches the id returned by add", "[pool]") {
+  IntPool pool;
+  const IntPool::Id a = pool.add(10);
+  const IntPool::Id b = pool.add(20);
+
+  auto it = pool.begin();
+  REQUIRE(it.id().id == a.id);
+  REQUIRE(it.id().generation == a.generation);
+  ++it;
+  REQUIRE(it.id().id == b.id);
+  REQUIRE(it.id().generation == b.generation);
+}
+
+TEST_CASE("Pool::Iterator id reflects generation after slot reuse", "[pool]") {
+  IntPool pool;
+  const IntPool::Id first = pool.add(1);
+  pool.erase(first);
+  // reuses the freed slot with a bumped generation
+  const IntPool::Id second = pool.add(2);
+
+  auto it = pool.begin();
+  REQUIRE(it.id().id == second.id);
+  REQUIRE(it.id().generation == second.generation);
+  // the iterator id must address the live item, not the stale one
+  REQUIRE(pool.at(it.id()) == 2);
+}
+

@@ -1,6 +1,8 @@
 add_library(fysics STATIC
   detail/body.cpp
   detail/body.hpp
+  detail/bvh.cpp
+  detail/bvh.hpp
   detail/c_detect.cpp
   detail/c_solve.cpp
   detail/contact.hpp

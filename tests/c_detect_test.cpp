@@ -1,5 +1,8 @@
 #include <optional>
+#include <utility>
 #include <vector>
+
+#include <algorithm>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -237,4 +240,60 @@ TEST_CASE("detect_collisions finds every colliding pair", "[detect][world]") {
   auto &impl = WorldImplAccess::get_impl(world);
   // pairs (0,1) and (1,2) overlap; (0,2) are 3.0 apart and do not
   REQUIRE(impl.detect_collisions().size() == 2);
+}
+
+namespace {
+
+// an unordered key for a contact's body pair, independent of A/B ordering
+std::pair<const void *, const void *> contact_key(const Contact &c) {
+  const void *a = c.bodyA;
+  const void *b = c.bodyB;
+  return a <= b ? std::make_pair(a, b) : std::make_pair(b, a);
+}
+
+// the set of body pairs that detect_collisions reports, order-independent
+std::vector<std::pair<const void *, const void *>> contact_pairs(World &world) {
+  auto &impl = WorldImplAccess::get_impl(world);
+  const std::vector<Contact> contacts = impl.detect_collisions();
+  std::vector<std::pair<const void *, const void *>> keys;
+  keys.reserve(contacts.size());
+  for (const auto &c : contacts)
+    keys.push_back(contact_key(c));
+  std::sort(keys.begin(), keys.end());
+  return keys;
+}
+
+} // namespace
+
+TEST_CASE(
+    "detect_collisions broad phase matches a brute-force grid", "[detect][world][broadphase]"
+) {
+  // a 4x4 grid of circles spaced so every circle overlaps its orthogonal
+  // neighbours but not its diagonal ones; this exercises the BVH against a
+  // reference set computed by an independent pairwise scan
+  World world{WorldConfig{}};
+  const float spacing = 1.5f;
+  const float radius = 1.0f;
+
+  std::vector<Vec2> positions;
+  for (int row = 0; row < 4; ++row)
+    for (int col = 0; col < 4; ++col) {
+      const Vec2 pos{col * spacing, row * spacing};
+      positions.push_back(pos);
+      world.create_body(body_at(pos, CircleShape{radius}));
+    }
+
+  // reference: count every overlapping pair with a direct O(n^2) scan
+  std::size_t expected = 0;
+  for (std::size_t i = 0; i < positions.size(); ++i)
+    for (std::size_t j = i + 1; j < positions.size(); ++j) {
+      const Vec2 d = positions[j] - positions[i];
+      if (d.norm() < 2.0f * radius)
+        ++expected;
+    }
+
+  const auto pairs = contact_pairs(world);
+  // every reported pair is unique and the count matches the reference
+  REQUIRE(pairs.size() == expected);
+  REQUIRE(std::adjacent_find(pairs.begin(), pairs.end()) == pairs.end());
 }
