@@ -137,18 +137,17 @@ std::vector<detail::Contact> World::Impl::detect_collisions() {
   std::vector<detail::Contact> contacts;
 
   // --- broad phase ---
-  detail::Bvh bvh;
-  std::vector<std::pair<detail::Pool<detail::BodyImpl>::Id, AABB>> ids;
+  aabb_ids.clear();
+  aabb_id_pairs.clear();
 
   for (auto it = body_pool.begin(); it != body_pool.end(); ++it) {
-    ids.push_back({ it.id(), it->get_world_aabb() });
+    aabb_ids.push_back({ it.id(), it->get_world_aabb() });
   }
-  bvh.build(ids);
-  std::vector<std::pair<detail::Pool<detail::BodyImpl>::Id, detail::Pool<detail::BodyImpl>::Id>> pairs;
-  bvh.query_pairs(pairs);
+  broad_phase.build(aabb_ids);
+  broad_phase.query_pairs(aabb_id_pairs);
 
   // --- narrow phase ---
-  for (auto& [a, b] : pairs) {
+  for (auto& [a, b] : aabb_id_pairs) {
     detail::BodyImpl& body_a = body_pool.at(a);
     detail::BodyImpl& body_b = body_pool.at(b);
 

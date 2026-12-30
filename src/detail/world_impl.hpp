@@ -7,6 +7,7 @@
 #include "body.hpp"
 #include "contact.hpp"
 #include "pool.hpp"
+#include "bvh.hpp"
 
 namespace fysics {
 
@@ -32,6 +33,13 @@ struct World::Impl {
 
   // object pool of fysics::detail::BodyImpl rigidbody instances
   detail::Pool<detail::BodyImpl> body_pool;
+
+  // BVH used for broad-phase filtering before pairwise collision detection
+  detail::Bvh broad_phase;
+
+  // broad-phase detail vectors owned by World::Impl to avoid repeated reallocations
+  std::vector<std::pair<detail::Pool<detail::BodyImpl>::Id, AABB>> aabb_ids;
+  std::vector<std::pair<detail::Pool<detail::BodyImpl>::Id, detail::Pool<detail::BodyImpl>::Id>> aabb_id_pairs;
 
   Impl(const WorldConfig &config) : 
       gravity{config.gravity}, position_correction{config.position_correction},
