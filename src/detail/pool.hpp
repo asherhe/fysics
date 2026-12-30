@@ -103,7 +103,7 @@ public:
 
   public:
     reference operator*() const { return ptr_->val; }
-    pointer operator->() const { return ptr_->val; }
+    pointer operator->() const { return &ptr_->val; }
 
     Iterator &operator++() {
       // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
@@ -121,6 +121,7 @@ public:
     friend bool operator==(const Iterator &a, const Iterator &b) { return a.ptr_ == b.ptr_; }
     friend bool operator!=(const Iterator &a, const Iterator &b) { return !(a == b); }
 
+    // note: this helper is not valid on end()
     Id id() const {
       PoolIndex idx = static_cast<PoolIndex>(ptr_ - begin_);
       return Id{ idx, ptr_->generation };
@@ -128,7 +129,7 @@ public:
   };
 
   Iterator begin() { return Iterator(pool_.begin(), pool_.end(), pool_.begin()); }
-  Iterator end() { return Iterator(pool_.end(), pool_.end()), pool_.begin(); }
+  Iterator end() { return Iterator(pool_.end(), pool_.end(), pool_.begin()); }
 };
 
 } // namespace fysics::detail
